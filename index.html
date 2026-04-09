@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryTrail v14</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>MemoryTrail</h1>
+        <p>Der turen blir et minne</p>
+      </div>
+      <button id="backBtn" class="ghost hidden">← Tilbake</button>
+    </header>
+
+    <main id="screen-home" class="screen active">
+      <section class="hero-card">
+        <div class="hero-illustration">
+          <div class="sun"></div>
+          <div class="city"></div>
+          <div class="water"></div>
+          <div class="playground"></div>
+        </div>
+        <div class="hero-copy">
+          <h2>Velkommen til MemoryTrail</h2>
+          <p>Lag en enkel skattejakt med steder, videoer, gåter og minner.</p>
+        </div>
+      </section>
+
+      <section class="home-actions">
+        <button id="newTourBtn" class="primary big">Lag tur</button>
+        <button id="savedToursBtn" class="secondary big">Mine turer</button>
+      </section>
+
+      <section class="countdown-card">
+        <div>
+          <strong>Neste store dag</strong>
+          <p id="countdownText">Bursdag – 30 dager igjen</p>
+        </div>
+      </section>
+    </main>
+
+    <main id="screen-builder" class="screen">
+      <section class="card builder-head">
+        <label class="field">
+          <span>Tittel på turen</span>
+          <input id="tourTitle" type="text" placeholder="F.eks. Bursdagstur for Madeleine" />
+        </label>
+        <div class="builder-summary">
+          <div><strong id="stopCount">0</strong><span>stopp</span></div>
+          <div><strong id="radiusPreview">40 m</strong><span>geofence</span></div>
+        </div>
+      </section>
+
+      <section class="card stepper">
+        <div class="step active"><span>1</span><small>Merk sted</small></div>
+        <div class="step"><span>2</span><small>Hva skjer her?</small></div>
+        <div class="step"><span>3</span><small>Hvordan går man videre?</small></div>
+        <div class="step"><span>4</span><small>Lagre stopp</small></div>
+      </section>
+
+      <section class="card">
+        <h3>Steg 1: Merk sted på kartet</h3>
+        <p class="muted">Trykk på kartet for å legge et stopp.</p>
+        <div id="builderMap" class="map"></div>
+        <div class="inline-fields mt12">
+          <label class="field small">
+            <span>Navn på stopp</span>
+            <input id="stopTitle" type="text" placeholder="F.eks. Lekeplassen" />
+          </label>
+          <label class="field tiny">
+            <span>Geofence</span>
+            <select id="stopRadius">
+              <option value="20">20 m</option>
+              <option value="30">30 m</option>
+              <option value="40" selected>40 m</option>
+              <option value="50">50 m</option>
+              <option value="75">75 m</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Steg 2: Hva skal skje når du kommer hit?</h3>
+        <div class="choice-grid" id="contentTypeChoices">
+          <button class="choice active" data-content-type="video">🎥<span>Video</span></button>
+          <button class="choice" data-content-type="image">🖼️<span>Bilde</span></button>
+          <button class="choice" data-content-type="riddle">🧩<span>Gåte</span></button>
+          <button class="choice" data-content-type="story">📖<span>Historie</span></button>
+        </div>
+
+        <div id="contentFields"></div>
+      </section>
+
+      <section class="card">
+        <h3>Steg 3: Hva må gjesten gjøre for å gå videre?</h3>
+        <div class="choice-grid" id="unlockTypeChoices">
+          <button class="choice active" data-unlock-type="photo">📷<span>Ta et bilde</span></button>
+          <button class="choice" data-unlock-type="answer">⌨️<span>Skriv inn svar</span></button>
+          <button class="choice" data-unlock-type="auto">➡️<span>Gå videre automatisk</span></button>
+        </div>
+        <div id="unlockFields"></div>
+      </section>
+
+      <section class="card builder-actions">
+        <button id="saveStopBtn" class="primary">Lagre stopp</button>
+        <button id="finishTourBtn" class="secondary">Turen er ferdig</button>
+      </section>
+
+      <section class="card">
+        <h3>Stopp i turen</h3>
+        <div id="stopsList" class="stops-list empty">Ingen stopp ennå.</div>
+      </section>
+    </main>
+
+    <main id="screen-library" class="screen">
+      <section class="card">
+        <h3>Mine turer</h3>
+        <div id="tourList" class="tour-list"></div>
+      </section>
+      <section class="card">
+        <h3>Del eller importer</h3>
+        <label class="field">
+          <span>Delingskode / JSON</span>
+          <textarea id="sharePayload" rows="7" placeholder="Her kan du lime inn delt tur eller kopiere din egen."></textarea>
+        </label>
+        <div class="row-actions">
+          <button id="importBtn" class="secondary">Importer tur</button>
+          <button id="copyShareBtn" class="ghost">Kopier tekst</button>
+        </div>
+      </section>
+    </main>
+
+    <main id="screen-player" class="screen">
+      <section class="card player-head">
+        <h3 id="playerTourTitle">Spill tur</h3>
+        <p id="playerProgress" class="muted">Stopp 1 av 1</p>
+      </section>
+
+      <section class="card">
+        <div id="playerMap" class="map"></div>
+        <div class="row-actions mt12 wrap">
+          <button id="locateBtn" class="secondary">Bruk min posisjon</button>
+          <button id="simulateArrivalBtn" class="ghost">Simuler at jeg er fremme</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 id="currentStopTitle">Neste stopp</h3>
+        <p id="distanceText" class="muted">Gå til punktet for å låse opp innholdet.</p>
+        <div id="arrivalBanner" class="arrival hidden">Du er innenfor sonen. Innhold låst opp.</div>
+        <div id="contentReveal" class="content-reveal locked">
+          <div id="contentOutput"></div>
+        </div>
+      </section>
+
+      <section class="card" id="unlockCard">
+        <h3>For å gå videre</h3>
+        <div id="unlockOutput"></div>
+      </section>
+
+      <section class="card hidden" id="completeCard">
+        <h3>🎉 Turen er ferdig</h3>
+        <p>Flott jobba. Nå kan du justere turen videre og teste på nytt.</p>
+        <button id="playAgainBtn" class="primary">Spill turen på nytt</button>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
